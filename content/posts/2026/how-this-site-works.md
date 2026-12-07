@@ -1,6 +1,6 @@
 ---
 title: "这个站是怎么搭的"
-date: 2026-12-07T22:00:00+08:00
+date: 2026-12-07T20:40:00+08:00
 draft: false
 slug: "how-this-site-works"
 description: "静态博客的选型、部署链路，以及中文排版和搜索为什么这么处理。"

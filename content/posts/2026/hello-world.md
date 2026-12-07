@@ -1,6 +1,6 @@
 ---
 title: "第一篇文章"
-date: 2026-12-07T21:00:00+08:00
+date: 2026-12-07T20:10:00+08:00
 draft: false
 slug: "hello-world"
 description: "开站说明：为什么写、写什么、多久更新一次。"

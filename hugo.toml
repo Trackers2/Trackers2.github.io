@@ -1,6 +1,6 @@
 baseURL = "https://trackers2.github.io/"
 title = "Trackers2 的博客"
-languageCode = "zh-cn"
+locale = "zh-CN"
 defaultContentLanguage = "zh"
 theme = "PaperMod"
 hasCJKLanguage = true
