@@ -10,7 +10,7 @@
   --paper:#e8e8e2; --panel:#f2f2ec; --sunk:#dcddd6;
   --line:#d8d9d5; --line-strong:#b6b8b3;
   --ink:#101110; --ink-2:#4a4c48; --ink-3:#83857f;
-  --signal:#fff500; --signal-ink:#101110;
+  --signal:#58a6ff; --signal-ink:#101110;
   --sans:"PingFang SC","Microsoft YaHei","Noto Sans SC",-apple-system,"Segoe UI",Roboto,sans-serif;
   --mono:ui-monospace,"Cascadia Mono","JetBrains Mono",Consolas,"Courier New",monospace;
 }
@@ -111,6 +111,9 @@ a{color:inherit}
 }
 .chip:hover{background:var(--ink);border-color:var(--ink);color:var(--paper)}
 .chip.on{background:var(--signal);border-color:var(--signal);color:var(--signal-ink)}
+button.chip{background:transparent;cursor:pointer;font-family:var(--mono)}
+.presets{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:22px 0 0}
+.presets-label{font:10px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3);margin-right:4px}
 
 .row{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 26px}
 .btn{
@@ -191,7 +194,14 @@ a{color:inherit}
         <div class="sw"><i style="background:var(--line)"></i><span><b>细线</b>--line</span></div>
         <div class="sw"><i style="background:var(--line-strong)"></i><span><b>重线</b>--line-strong</span></div>
         <div class="sw"><i style="background:var(--ink)"></i><span><b>墨</b>--ink</span></div>
-        <div class="sw"><i style="background:var(--signal)"></i><span><b>信号</b>#fff500</span></div>
+        <div class="sw"><i style="background:var(--signal)"></i><span><b>信号</b>#58a6ff</span></div>
+      </div>
+      <div class="presets">
+        <span class="presets-label">信号色 / 点选试色</span>
+        <button class="chip" data-color="#8CC7FF">8CC7FF 浅天蓝</button>
+        <button class="chip on" data-color="#58A6FF">58A6FF 云蓝</button>
+        <button class="chip" data-color="#2E8BFF">2E8BFF 电光蓝</button>
+        <button class="chip" data-color="#1F5FE0">1F5FE0 深蓝</button>
       </div>
       <p class="note">亮色纸底用 <span style="font-family:var(--mono)">#e8e8e2</span>，带一点暖灰，是纸不是屏幕；暗色用 <span style="font-family:var(--mono)">#101110</span>，留一点绿倾向，避免死黑。</p>
     </div>
@@ -297,6 +307,14 @@ a{color:inherit}
     try { localStorage.setItem("lab-theme", next); } catch (e) {}
     sync();
   });
+  var presets = document.querySelectorAll(".presets .chip");
+  for (var i = 0; i < presets.length; i++) {
+    presets[i].addEventListener("click", function () {
+      root.style.setProperty("--signal", this.getAttribute("data-color"));
+      for (var j = 0; j < presets.length; j++) presets[j].classList.remove("on");
+      this.classList.add("on");
+    });
+  }
 })();
 </script>
 </body>
