@@ -40,9 +40,6 @@ enableGitInfo = false
     name = "github"
     url = "https://github.com/Trackers2"
 
-  [[params.socialIcons]]
-    name = "rss"
-    url = "index.xml"
 
 [markup]
   [markup.goldmark]

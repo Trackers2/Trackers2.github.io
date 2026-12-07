@@ -21,9 +21,7 @@ Hugo + PaperMod + GitHub Actions,发布到 GitHub Pages。
 ## 发布
 
 ```bash
-git add -A
-git commit -m "post: 标题"
-git push
+./_tools/publish.sh "post: 标题"
 ```
 
 推送后 GitHub Actions 自动构建,1-2 分钟上线。
