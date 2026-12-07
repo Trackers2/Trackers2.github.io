@@ -1,0 +1,60 @@
+baseURL = "https://trackers2.github.io/"
+title = "Trackers2 的博客"
+languageCode = "zh-cn"
+defaultContentLanguage = "zh"
+theme = "PaperMod"
+hasCJKLanguage = true
+enableRobotsTXT = true
+enableEmoji = true
+enableGitInfo = false
+
+[pagination]
+  pagerSize = 10
+
+[outputs]
+  home = ["HTML", "RSS", "JSON"]
+
+[params]
+  env = "production"
+  description = "记录技术、折腾与生活。"
+  author = "Trackers2"
+  defaultTheme = "auto"
+  ShowReadingTime = true
+  ShowWordCount = true
+  ShowShareButtons = false
+  ShowPostNavLinks = true
+  ShowBreadCrumbs = true
+  ShowCodeCopyButtons = true
+  ShowRssButtonInSectionTermList = true
+  ShowFullTextinRSS = true
+  ShowToc = true
+  TocOpen = false
+  hideSummary = false
+  comments = false
+
+  [params.homeInfoParams]
+    Title = "你好,我是 Trackers2"
+    Content = "这里是我的自留地,主要写中文。内容以技术笔记、折腾记录为主,大概每周更新一次。"
+
+  [[params.socialIcons]]
+    name = "github"
+    url = "https://github.com/Trackers2"
+
+  [[params.socialIcons]]
+    name = "rss"
+    url = "index.xml"
+
+[markup]
+  [markup.goldmark]
+    [markup.goldmark.renderer]
+      unsafe = true
+  [markup.highlight]
+    noClasses = false
+    lineNos = false
+  [markup.tableOfContents]
+    startLevel = 2
+    endLevel = 3
+
+[taxonomies]
+  tag = "tags"
+  category = "categories"

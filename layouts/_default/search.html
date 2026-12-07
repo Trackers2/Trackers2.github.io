@@ -1,0 +1,238 @@
+{{- define "main" -}}
+<article class="post-single">
+  <header class="post-header">
+    <h1 class="post-title">{{ .Title }}</h1>
+  </header>
+  <div class="post-content">
+    <div class="search-wrap">
+      <input id="search-input" class="search-input" type="search" autocomplete="off" spellcheck="false"
+             placeholder="{{ .Params.placeholder | default "输入关键词开始搜索" }}">
+      <p id="search-status" class="search-status"></p>
+    </div>
+    <div id="search-results" class="search-results"></div>
+    <noscript><p>站内搜索需要启用 JavaScript。</p></noscript>
+  </div>
+</article>
+<script>
+(function () {
+  "use strict";
+  var INDEX_URL = "{{ "index.json" | relURL }}";
+  var input = document.getElementById("search-input");
+  var statusEl = document.getElementById("search-status");
+  var box = document.getElementById("search-results");
+
+  var docs = null;
+  var postings = null;
+  var loading = null;
+
+  function isCJK(c) {
+    return (c >= 0x3400 && c <= 0x4DBF) || (c >= 0x4E00 && c <= 0x9FFF) ||
+           (c >= 0xF900 && c <= 0xFAFF) || (c >= 0x3040 && c <= 0x30FF) ||
+           (c >= 0xAC00 && c <= 0xD7AF);
+  }
+  function isWord(c) {
+    return (c >= 97 && c <= 122) || (c >= 48 && c <= 57);
+  }
+
+  function tokenize(text) {
+    var s = String(text || "").toLowerCase();
+    var runs = [];
+    var cur = "";
+    var curType = 0;
+    for (var i = 0; i < s.length; i++) {
+      var code = s.charCodeAt(i);
+      var t = isCJK(code) ? 1 : (isWord(code) ? 2 : 0);
+      if (t !== curType) {
+        if (cur) runs.push([curType, cur]);
+        cur = "";
+        curType = t;
+      }
+      if (t !== 0) cur += s.charAt(i);
+    }
+    if (cur) runs.push([curType, cur]);
+
+    var out = [];
+    for (var r = 0; r < runs.length; r++) {
+      var type = runs[r][0];
+      var run = runs[r][1];
+      if (type === 1) {
+        if (run.length === 1) {
+          out.push(run);
+        } else {
+          for (var k = 0; k < run.length - 1; k++) out.push(run.slice(k, k + 2));
+        }
+      } else if (run.length >= 2) {
+        out.push(run);
+      }
+    }
+    return out;
+  }
+
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+  }
+
+  function highlight(text, re) {
+    var out = "";
+    var last = 0;
+    var m;
+    re.lastIndex = 0;
+    while ((m = re.exec(text)) !== null) {
+      out += esc(text.slice(last, m.index));
+      out += "<mark>" + esc(m[0]) + "</mark>";
+      last = m.index + m[0].length;
+      if (m[0].length === 0) re.lastIndex++;
+    }
+    out += esc(text.slice(last));
+    return out;
+  }
+
+  function snippet(d, terms) {
+    var text = d.text || "";
+    var lower = text.toLowerCase();
+    var pos = -1;
+    for (var i = 0; i < terms.length; i++) {
+      var p = lower.indexOf(terms[i]);
+      if (p >= 0 && (pos < 0 || p < pos)) pos = p;
+    }
+    if (pos < 0) return text.slice(0, 150);
+    var start = pos > 60 ? pos - 60 : 0;
+    var end = Math.min(text.length, pos + 120);
+    return (start > 0 ? "…" : "") + text.slice(start, end) + (end < text.length ? "…" : "");
+  }
+
+  function search(q) {
+    var terms = [];
+    var seen = {};
+    var raw = tokenize(q);
+    for (var i = 0; i < raw.length; i++) {
+      if (!seen[raw[i]]) { seen[raw[i]] = 1; terms.push(raw[i]); }
+    }
+    if (!terms.length) return null;
+
+    var counts = new Map();
+    for (var k = 0; k < terms.length; k++) {
+      var list = postings.get(terms[k]);
+      if (!list) continue;
+      for (var j = 0; j < list.length; j++) {
+        var idx = list[j];
+        counts.set(idx, (counts.get(idx) || 0) + 1);
+      }
+    }
+
+    var rows = [];
+    counts.forEach(function (m, idx) {
+      var d = docs[idx];
+      var score = m * 10;
+      for (var k2 = 0; k2 < terms.length; k2++) {
+        var t = terms[k2];
+        if (d.tTitle.indexOf(t) >= 0) score += 8;
+        if (d.tTags.indexOf(t) >= 0) score += 4;
+        if (d.tDesc.indexOf(t) >= 0) score += 3;
+        if (d.tText.indexOf(t) >= 0) score += 1;
+      }
+      rows.push({ d: d, m: m, score: score });
+    });
+
+    rows.sort(function (a, b) {
+      if (b.score !== a.score) return b.score - a.score;
+      if (a.d.date === b.d.date) return 0;
+      return a.d.date < b.d.date ? 1 : -1;
+    });
+
+    terms.sort(function (a, b) { return b.length - a.length; });
+    return { terms: terms, rows: rows };
+  }
+
+  function render(r) {
+    if (!r || !r.rows.length) {
+      box.innerHTML = "";
+      statusEl.textContent = "没有找到匹配的文章。";
+      return;
+    }
+    var re = new RegExp("(" + r.terms.join("|") + ")", "gi");
+    statusEl.textContent = "找到 " + r.rows.length + " 篇相关文章";
+    var html = "";
+    var limit = Math.min(r.rows.length, 20);
+    for (var i = 0; i < limit; i++) {
+      var d = r.rows[i].d;
+      html += '<article class="search-hit">';
+      html += '<h2 class="search-hit-title"><a href="' + d.url + '">' + highlight(d.title, re) + '</a></h2>';
+      html += '<div class="search-hit-meta"><time>' + esc(d.date) + '</time>';
+      for (var t = 0; t < (d.tags || []).length; t++) {
+        html += '<span class="search-tag">#' + esc(d.tags[t]) + '</span>';
+      }
+      html += '</div>';
+      html += '<p class="search-hit-snippet">' + highlight(snippet(d, r.terms), re) + '</p>';
+      html += '</article>';
+    }
+    box.innerHTML = html;
+  }
+
+  function ensureIndex() {
+    if (docs) return Promise.resolve(true);
+    if (loading) return loading;
+    statusEl.textContent = "正在加载索引…";
+    loading = fetch(INDEX_URL)
+      .then(function (r) {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.json();
+      })
+      .then(function (data) {
+        docs = data.map(function (d) {
+          return {
+            url: d.url || "",
+            title: d.title || "",
+            date: d.date || "",
+            tags: d.tags || [],
+            text: d.text || "",
+            tTitle: String(d.title || "").toLowerCase(),
+            tTags: (d.tags || []).join(" ").toLowerCase(),
+            tDesc: String(d.desc || "").toLowerCase(),
+            tText: String(d.text || "").toLowerCase()
+          };
+        });
+        postings = new Map();
+        for (var i = 0; i < docs.length; i++) {
+          var toks = tokenize(docs[i].tTitle + " " + docs[i].tTags + " " + docs[i].tDesc + " " + docs[i].tText);
+          var uniq = new Set(toks);
+          uniq.forEach(function (t) {
+            var arr = postings.get(t);
+            if (!arr) { arr = []; postings.set(t, arr); }
+            arr.push(i);
+          });
+        }
+        statusEl.textContent = "";
+        return true;
+      })
+      .catch(function (e) {
+        statusEl.textContent = "索引加载失败:" + e.message;
+        loading = null;
+        return false;
+      });
+    return loading;
+  }
+
+  var timer = null;
+  function run() {
+    var q = input.value.trim();
+    if (!q) { box.innerHTML = ""; statusEl.textContent = ""; return; }
+    ensureIndex().then(function (ok) {
+      if (!ok) return;
+      render(search(q));
+    });
+  }
+
+  input.addEventListener("input", function () {
+    clearTimeout(timer);
+    timer = setTimeout(run, 180);
+  });
+
+  if (input.value) run();
+  input.focus();
+})();
+</script>
+{{- end -}}

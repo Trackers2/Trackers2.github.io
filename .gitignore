@@ -1,0 +1,7 @@
+public/
+resources/_gen/
+.hugo_build.lock
+_tools/
+hugo_stats.json
+.DS_Store
+Thumbs.db
