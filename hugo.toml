@@ -33,8 +33,8 @@ enableGitInfo = false
   comments = false
 
   [params.homeInfoParams]
-    Title = "你好,我是 Trackers2"
-    Content = "这里是我的自留地,主要写中文。内容以技术笔记、折腾记录为主,大概每周更新一次。"
+    Title = "你好，我是 **Trackers2**"
+    Content = "这里是我的自留地，主要写中文。内容以技术笔记、折腾记录为主，大概每周更新一次。"
 
   [[params.socialIcons]]
     name = "github"

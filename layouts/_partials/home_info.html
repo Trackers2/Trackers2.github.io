@@ -1,0 +1,22 @@
+{{- with site.Params.homeInfoParams }}
+<section class="home-info" aria-labelledby="intro-title">
+  <div class="landscape" aria-hidden="true"><i class="beacon"></i></div>
+  <div class="intro-copy">
+    <h1 id="intro-title">{{ .Title | markdownify }}</h1>
+    <div class="intro-text">{{ .Content | $.Page.RenderString (dict "display" "block") }}</div>
+    {{- with site.Params.socialIcons }}
+    <div class="intro-links">
+      {{- range . }}
+      <a href="{{ .url | safeURL }}" rel="me">{{ partial "svg.html" . }} {{ .title | default (cond (eq .name "github") "GitHub" .name) }} <span aria-hidden="true">↗</span></a>
+      {{- end }}
+    </div>
+    {{- end }}
+  </div>
+</section>
+{{- end }}
+{{- with .Paginator.Pages }}
+<div class="posts-heading">
+  <h2>最新文章</h2>
+  {{- with site.GetPage "/posts" }}<a href="{{ .RelPermalink }}">全部文章 <span aria-hidden="true">↗</span></a>{{ end }}
+</div>
+{{- end }}
