@@ -32,6 +32,9 @@ enableGitInfo = false
   hideSummary = false
   comments = false
 
+  # Cloudflare Web Analytics 的公开站点标识，填写后随生产构建启用。
+  cloudflareWebAnalyticsToken = "93548d7dfbf7444f83c323eb2491731b"
+
   [params.homeInfoParams]
     Title = "你好，我是 **Trackers2**"
     Content = "这里是我的自留地，主要写中文。内容以技术笔记、折腾记录为主，大概每周更新一次。"
